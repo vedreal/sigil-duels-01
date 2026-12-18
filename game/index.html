@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sigil Duels — a card duel of Ember, Tide and Thorn</title>
+<link rel="stylesheet" href="css/table.css">
+</head>
+<body>
+<div id="stage">
+  <!-- Rival zone: portrait, life, intent, and the rival's open hand -->
+  <section id="rival-zone">
+    <div class="duelist rival-duelist">
+      <div class="portrait portrait-rival" id="rival-portrait" aria-hidden="true"></div>
+      <div class="duelist-meta">
+        <div class="duelist-name" id="rival-name">Warden of Cinders</div>
+        <div class="intent" id="rival-intent"><span id="intent-icon">✦</span> <span id="intent-label">SUMMONING</span></div>
+        <div class="deck-count" id="rival-deck">Deck 16</div>
+      </div>
+      <div class="life-orb life-rival"><span class="life-heart">♥</span><span id="rival-life">20</span></div>
+      <div class="mana-pips" id="rival-mana" title="Rival mana"></div>
+    </div>
+    <div class="hand-row rival-hand" id="rival-hand" aria-label="Rival hand"></div>
+    <div class="campaign" id="campaign-box">
+      <div class="campaign-title">CAMPAIGN</div>
+      <div class="campaign-pips" id="campaign-pips"><span>◆</span><span>◇</span><span>◇</span></div>
+      <div class="campaign-score">Score <b id="total-score">0</b></div>
+    </div>
+  </section>
+
+  <!-- The three lanes, rival side -->
+  <section class="lane-row" id="rival-lanes" aria-label="Rival lanes"></section>
+
+  <!-- Centre strip: turn, momentum, message -->
+  <section id="centre-strip">
+    <div class="turn-badge" id="turn-badge">DUEL I · TURN 1</div>
+    <div class="momentum" title="Momentum: who is winning, by the same measure the rival uses">
+      <span class="momentum-label">MOMENTUM</span>
+      <div class="momentum-track"><div class="momentum-fill" id="momentum-fill"></div><div class="momentum-centre"></div></div>
+      <span class="momentum-value" id="momentum-value">0</span>
+    </div>
+    <div class="table-message" id="table-message">Your move. Pick a card, then a lane.</div>
+  </section>
+
+  <!-- The three lanes, player side -->
+  <section class="lane-row" id="player-lanes" aria-label="Your lanes"></section>
+
+  <!-- Player zone: life, mana, hand, controls -->
+  <section id="player-zone">
+    <div class="duelist player-duelist">
+      <div class="life-orb life-player"><span class="life-heart">♥</span><span id="player-life">20</span></div>
+      <div class="duelist-meta">
+        <div class="duelist-name">You, the Sigilbearer</div>
+        <div class="mana-pips" id="player-mana" title="Your mana"></div>
+        <div class="deck-count" id="player-deck">Deck 16</div>
+      </div>
+    </div>
+    <div class="hand-row player-hand" id="player-hand" aria-label="Your hand"></div>
+    <div class="controls">
+      <button id="end-turn" class="big-button">END TURN ⏎</button>
+      <div class="control-row">
+        <button id="help-button" class="small-button">? HELP (H)</button>
+        <button id="mute-button" class="small-button">♪ SOUND ON</button>
+      </div>
+      <div class="keys-hint">1–6 card · ←→ lane · Enter play/attack · Space end</div>
+    </div>
+  </section>
+
+  <div id="fx-layer" aria-hidden="true"></div>
+
+  <!-- Title screen -->
+  <div class="overlay" id="title-screen">
+    <div class="title-sigils" id="title-sigils" aria-hidden="true"></div>
+    <h1 class="game-title">SIGIL<br>DUELS</h1>
+    <p class="title-tag">Ember burns. Tide mends. Thorn endures.<br>Out-duel the Warden of Cinders across three duels.</p>
+    <div class="title-rules">
+      <div><b>1</b> Mana grows each turn. Play cards into three lanes.</div>
+      <div><b>2</b> A card fights the lane opposite — or strikes life if it is empty.</div>
+      <div><b>3</b> Guards must be attacked first. Pierce spills through. Surge rewards matching suits.</div>
+    </div>
+    <button id="start-button" class="start-button">▶ START DUEL I</button>
+    <div class="title-keys">Mouse or keyboard: 1–6 select · ←→ lane · Enter play · Space end turn</div>
+  </div>
+
+  <!-- Win / loss screen -->
+  <div class="overlay hidden" id="end-screen">
+    <div class="end-sigil" id="end-sigil" aria-hidden="true">✦</div>
+    <h1 class="end-title" id="end-title">VICTORY</h1>
+    <p class="end-line" id="end-line">The Warden's sigil shatters.</p>
+    <div class="end-stats" id="end-stats"></div>
+    <button id="next-button" class="start-button">▶ NEXT DUEL</button>
+  </div>
+
+  <!-- Help overlay -->
+  <div class="overlay hidden" id="help-screen">
+    <div class="help-card">
+      <h2>How Sigil Duels works</h2>
+      <ul>
+        <li><b>Goal:</b> bring the Warden's life ♥ from 20 to 0 before yours falls. Win all three duels to finish the campaign.</li>
+        <li><b>Mana:</b> you gain one each turn (up to 8) and it refills. The blue orb on a card is its cost.</li>
+        <li><b>Lanes:</b> three lanes face each other. A ready card attacks the card opposite it, or the rival's life when that lane is empty.</li>
+        <li><b>Combat:</b> both cards deal their ⚔ attack to each other's ♥ health at once. Cards rest the turn they are played, unless SWIFT.</li>
+        <li><b>GUARD</b> must be attacked before anything else. <b>PIERCE</b> spills overkill onto life. <b>SURGE</b> is +2 ⚔ beside a matching suit. <b>MEND</b> heals 3. <b>DRAW</b> draws a card.</li>
+        <li><b>Suits:</b> <span class="suit-ember">▲ Ember</span> hits hard, <span class="suit-tide">● Tide</span> mends and draws, <span class="suit-thorn">◆ Thorn</span> grows wide and surges.</li>
+        <li><b>Intent:</b> the icon by the Warden telegraphs its next plan. Counter it.</li>
+        <li><b>Keys:</b> 1–6 pick a hand card, ←→ choose a lane, Enter plays or attacks, Space ends the turn, H help, M mute.</li>
+      </ul>
+      <button id="help-close" class="start-button">BACK TO THE TABLE</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
